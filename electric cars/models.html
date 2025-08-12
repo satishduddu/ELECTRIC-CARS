@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Models | Electric Cars</title>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.21/build/spline-viewer.js"></script>
+    <style>
+        /* ===== BASE STYLES ===== */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: #101214;
+            box-sizing: border-box;
+        }
+
+        /* ===== SPLINE BACKGROUND ===== */
+        spline-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+        }
+
+        /* ===== GRID LAYOUT ===== */
+        .model-grid {
+            position: relative;
+            width: 88vw;
+            height: 68vh;
+            margin: 120px auto 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 18px;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+
+        /* Grid item positioning */
+        .card-1 {
+            grid-row: span 3 / span 3;
+        }
+
+        .card-2 {
+            grid-row: span 2 / span 2;
+            grid-column-start: 1;
+            grid-row-start: 4;
+        }
+
+        .card-3 {
+            grid-row: span 3 / span 3;
+            grid-column-start: 3;
+            grid-row-start: 1;
+        }
+
+        .card-4 {
+            grid-column: span 2 / span 2;
+            grid-row: span 2 / span 2;
+            grid-column-start: 4;
+            grid-row-start: 1;
+        }
+
+        .card-5 {
+            grid-row: span 3 / span 3;
+            grid-column-start: 4;
+            grid-row-start: 3;
+        }
+
+        .card-6 {
+            grid-row: span 2 / span 2;
+            grid-column-start: 3;
+            grid-row-start: 4;
+        }
+
+        .card-7 {
+            grid-row: span 3 / span 3;
+            grid-column-start: 5;
+            grid-row-start: 3;
+        }
+
+        .card-8 {
+            grid-row: span 5 / span 5;
+            grid-column-start: 2;
+            grid-row-start: 1;
+        }
+
+        .model-card {
+            position: relative;
+            background: none;
+            border: 1.5px solid rgba(0, 255, 170, 0.18);
+            border-radius: 18px;
+            padding: 0;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: stretch;
+            transition: box-shadow 0.3s cubic-bezier(.4,1.3,.6,1), transform 0.3s cubic-bezier(.4,1.3,.6,1);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.13);
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .model-card:hover {
+            background: rgba(0,255,170,0.13);
+            transform: translateY(-7px) scale(1.03);
+            box-shadow: 0 10px 32px 0 rgba(0,255,170,0.10);
+        }
+
+        .model-img-link {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            margin: 0;
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        .model-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 0;
+            background: #222;
+            transition: filter 0.3s;
+        }
+
+        .model-card:hover .model-img {
+            filter: blur(2px) brightness(0.7);
+        }
+
+        .model-card .card-info {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 24px 12px 18px 12px;
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(20, 24, 28, 0.38);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            color: #fff;
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+
+        .model-card:hover .card-info {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .model-card h3, .model-card p {
+            margin: 0;
+            color: #00ffaa;
+        }
+
+        .model-card p {
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90vw;
+            max-width: 1100px;
+            padding: 22px 44px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(20, 24, 28, 0.92);
+            border-radius: 22px;
+            box-shadow: 0 6px 24px 0 rgba(0,0,0,0.18);
+            backdrop-filter: blur(18px);
+            z-index: 30;
+            border: 1.5px solid rgba(0,255,170,0.13);
+            transition: background 0.3s, box-shadow 0.3s;
+            gap: 32px;
+        }
+
+        .navbar-logo {
+            font-size: 1.8rem;
+            color: #00ffaa;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0,255,170,0.12);
+            margin-right: 40px;
+        }
+
+        .navbar-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            gap: 36px;
+        }
+
+        .navbar-links li {
+            display: inline;
+        }
+
+        .navbar-links a {
+            color: #e6fff7;
+            text-decoration: none;
+            font-size: 1.08rem;
+            font-weight: 500;
+            padding: 10px 22px;
+            border-radius: 10px;
+            transition: background 0.22s, color 0.22s, box-shadow 0.22s;
+            display: inline-block;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            background: rgba(0,255,170,0.13);
+            color: #00ffaa;
+            box-shadow: 0 2px 8px 0 rgba(0,255,170,0.10);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .model-grid {
+                width: 98vw;
+                height: 70vh;
+                gap: 12px;
+            }
+            .navbar {
+                width: 98vw;
+                max-width: 98vw;
+                padding: 16px 4vw;
+            }
+        }
+        @media (max-width: 900px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 14px 2vw;
+                width: 99vw;
+                left: 1vw;
+                transform: none;
+                top: 10px;
+                gap: 18px;
+            }
+            .navbar-logo {
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+            .navbar-links {
+                gap: 14px;
+            }
+            .model-grid {
+                margin-top: 140px;
+                width: 99vw;
+                height: 90vh;
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+                gap: 14px;
+            }
+            .model-card {
+                border-radius: 14px;
+            }
+            .model-card .card-info {
+                border-radius: 14px;
+                padding: 0 12px;
+            }
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 8px 1vw;
+                border-radius: 12px;
+            }
+            .navbar-logo {
+                font-size: 1.2rem;
+            }
+            .navbar-links a {
+                font-size: 0.98rem;
+                padding: 6px 10px;
+            }
+            .model-grid {
+                margin-top: 150px;
+                width: 99vw;
+                height: auto;
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(8, 1fr);
+                gap: 10px;
+            }
+            .model-card {
+                border-radius: 10px;
+            }
+            .model-card .card-info {
+                border-radius: 10px;
+                padding: 0 8px;
+            }
+            .model-card .card-info h3 {
+                font-size: 1.2rem;
+            }
+            .model-card .card-info p {
+                font-size: 1rem;
+            }
+        }
+        @media (min-width:901px){
+            nav{
+                transform:translatex(-596.8px) translatey(-15px) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-logo">Electric Cars</div>
+        <ul class="navbar-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="models.html" class="active">Models</a></li>
+            <li><a href="charging.html">Charging</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </nav>
+    <!-- Spline 3D Background -->
+    <spline-viewer url="https://prod.spline.design/V8tdcwWcr44Dr9ES/scene.splinecode"></spline-viewer>
+
+    <!-- Electric Car Model Grid -->
+    <div class="model-grid">
+        <div class="model-card card-1">
+            <a href="#" class="model-img-link"><img src="https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Model-S-Hero-Desktop-US.png" alt="Tesla Model S" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Tesla Model S</h3>
+                <p>396 mi range</p>
+                <p>1.99s 0-60</p>
+            </div>
+        </div>
+        <div class="model-card card-2">
+            <a href="#" class="model-img-link"><img src="https://evchargepartners.in/wp-content/uploads/2023/12/EV-Charging.jpg" alt="Charging" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Charging</h3>
+                <p>200mi/15min</p>
+            </div>
+        </div>
+        <div class="model-card card-3">
+            <a href="#" class="model-img-link"><img src="https://www.wsupercars.com/thumbnails-phone/Rivian/2018-Rivian-R1T-Concept-004.jpg" alt="Rivian R1T" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Rivian R1T</h3>
+                <p>314 mi range</p>
+                <p>3.0s 0-60</p>
+            </div>
+        </div>
+        <div class="model-card card-4">
+            <a href="#" class="model-img-link"><img src="https://autovista24.autovistagroup.com/wp-content/uploads/sites/5/2025/02/evv-20-2-25-1024x551.jpg" alt="Performance" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Performance</h3>
+                <p>1020 hp</p>
+                <p>200 mph top speed</p>
+            </div>
+        </div>
+        <div class="model-card card-5">
+            <a href="#" class="model-img-link"><img src="https://i.gaw.to/vehicles/photos/40/39/403909-2025-lucid-air.jpg?640x400" alt="Lucid Air" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Lucid Air</h3>
+                <p>516 mi range</p>
+                <p>2.5s 0-60</p>
+            </div>
+        </div>
+        <div class="model-card card-6">
+            <a href="#" class="model-img-link"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQo1Wj42uFC3W0_euOOFDN2f6cqI7ZD-ffRWQ&s" alt="Battery" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Battery</h3>
+                <p>100 kWh</p>
+                <p>Li-Ion</p>
+            </div>
+        </div>
+        <div class="model-card card-7">
+            <a href="#" class="model-img-link"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN8vQxSQbSAZxfUmipyY7UFKjwH49F41y1bw&s" alt="Porsche Taycan" class="model-img" /></a>
+            <div class="card-info">
+                <h3>Porsche Taycan</h3>
+                <p>246 mi range</p>
+                <p>2.6s 0-60</p>
+            </div>
+        </div>
+        <div class="model-card card-8">
+            <a href="#" class="model-img-link"><img src="https://www.gecf.org/_resources/files/events/electric-vehicle-growth-to-lead-to-higher-gas-demand/screenshot-2021-03-21-at-4.07.01-pm.png" alt="EV Comparison" class="model-img" /></a>
+            <div class="card-info">
+                <h3>EV Comparison</h3>
+                <p>Tesla: Best tech</p>
+                <p>Rivian: Best off-road</p>
+                <p>Lucid: Longest range</p>
+                <p>Porsche: Best handling</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Optional: Add interactions when grid items are clicked
+        document.querySelectorAll('.model-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Example: Highlight selected card
+                this.style.background = 'rgba(0, 255, 170, 0.3)';
+                this.style.border = '1.5px solid #00ffaa';
+            });
+        });
+    </script>
+</body>
+</html>

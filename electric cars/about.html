@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About EVs | Electric Cars</title>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.21/build/spline-viewer.js"></script>
+    <style>
+        /* ===== BASE STYLES ===== */
+        :root {
+            --electric-blue: #00d2ff;
+            --dark-bg: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ===== SPLINE BACKGROUND ===== */
+        spline-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ===== GLASS CONTENT CONTAINER ===== */
+        .about-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        h1 {
+            color: var(--electric-blue);
+            font-size: 2.5rem;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--electric-blue);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+            margin: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--electric-blue);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -43px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--electric-blue);
+            border: 3px solid var(--dark-bg);
+        }
+
+        .timeline-year {
+            color: var(--electric-blue);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* ===== TEAM GRID ===== */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .team-member {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+        }
+
+        .member-photo {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .member-info {
+            padding: 15px;
+        }
+
+        .member-name {
+            color: var(--electric-blue);
+            margin: 0 0 5px 0;
+        }
+
+        /* ===== STATS ===== */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 20px;
+        }
+
+        .stat-number {
+            color: var(--electric-blue);
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 25px;
+            background: rgba(0, 184, 148, 0.8);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 20;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 184, 148, 1);
+            transform: translateY(-3px);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline {
+                padding-left: 30px;
+            }
+            
+            .timeline-item::before {
+                left: -33px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Spline 3D Background -->
+    <spline-viewer url="https://prod.spline.design/V8tdcwWcr44Dr9ES/scene.splinecode"></spline-viewer>
+
+    <!-- Main Content -->
+    <div class="about-container">
+        <!-- Hero Section -->
+        <div class="glass-panel animate-in">
+            <h1>The Electric Revolution</h1>
+            <p>We're accelerating the world's transition to sustainable energy through cutting-edge electric vehicle technology. Our mission is to make electric transportation accessible, exciting, and superior to traditional alternatives.</p>
+        </div>
+
+        <!-- EV Timeline -->
+        <div class="glass-panel animate-in delay-1">
+            <h2>EV Evolution Timeline</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year">1832</div>
+                    <p>First crude electric carriage developed by Robert Anderson</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1996</div>
+                    <p>GM introduces the EV1, the first mass-produced electric vehicle</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2008</div>
+                    <p>Tesla Roadster proves EVs can be high-performance</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2023</div>
+                    <p>Global EV sales surpass 10 million units annually</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="glass-panel animate-in delay-2">
+            <h2>By The Numbers</h2>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <p class="stat-number">80%</p>
+                    <p>Lower maintenance costs vs gas vehicles</p>
+                </div>
+                <div class="stat-item">
+                    <p class="stat-number">2.5x</p>
+                    <p>More efficient than internal combustion</p>
+                </div>
+                <div class="stat-item">
+                    <p class="stat-number">1M+</p>
+                    <p>Tons of CO2 saved by our community</p>
+                </div>
+                <div class="stat-item">
+                    <p class="stat-number">2025</p>
+                    <p>Projected price parity with gas vehicles</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team -->
+        <div class="glass-panel animate-in delay-3">
+            <h2>Our Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" alt="Team Member" class="member-photo">
+                    <div class="member-info">
+                        <h3 class="member-name">Alex Chen</h3>
+                        <p>Chief Technology Officer</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" alt="Team Member" class="member-photo">
+                    <div class="member-info">
+                        <h3 class="member-name">Maria Rodriguez</h3>
+                        <p>Battery Engineer</p>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" alt="Team Member" class="member-photo">
+                    <div class="member-info">
+                        <h3 class="member-name">James Wilson</h3>
+                        <p>Sustainability Director</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+</body>
+</html>

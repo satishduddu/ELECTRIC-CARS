@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electric Cars</title>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.21/build/spline-viewer.js"></script>
+    <style>
+        /* Reset and full screen */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Full screen Spline viewer */
+        spline-viewer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Bottom overlay for button with glass morphism */
+        .overlay {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            text-align: center;
+        }
+
+        .explore-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .explore-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Shutter animation container */
+        .shutter {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 999;
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.7s ease-in-out;
+            pointer-events: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .explore-btn {
+                font-size: 16px;
+                padding: 12px 24px;
+            }
+            .overlay {
+                bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <spline-viewer url="https://prod.spline.design/V8tdcwWcr44Dr9ES/scene.splinecode"></spline-viewer>
+
+    <div class="overlay">
+        <button class="explore-btn" id="exploreBtn">Explore</button>
+    </div>
+
+    <!-- Shutter effect element -->
+    <div class="shutter" id="shutter"></div>
+
+    <script>
+        document.getElementById('exploreBtn').addEventListener('click', function() {
+            // Trigger shutter animation
+            const shutter = document.getElementById('shutter');
+            shutter.style.transform = 'scaleY(1)';
+            
+            // Redirect after animation completes
+            setTimeout(function() {
+                window.location.href = 'models.html';
+            }, 700); // Matches the 0.7s transition duration
+        });
+    </script>
+</body>
+</html>

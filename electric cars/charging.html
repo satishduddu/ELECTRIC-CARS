@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Charging Guide | Electric Cars</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* ===== BASE STYLES ===== */
+        :root {
+            --electric-blue: #00d2ff;
+            --dark-bg: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Arial', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ===== GLASS MORPHIC COMPONENTS ===== */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== CHARGING MAP ===== */
+        #charging-map {
+            height: 400px;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            grid-column: 1 / -1;
+        }
+
+        .leaflet-container {
+            background: var(--dark-bg) !important;
+        }
+
+        /* ===== CALCULATOR ===== */
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input, select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            width: 100%;
+        }
+
+        button {
+            background: var(--electric-blue);
+            color: var(--dark-bg);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #00b894;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            font-size: 1.2rem;
+            color: var(--electric-blue);
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* ===== CHARGING TYPES ===== */
+        .charging-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .charging-type {
+            padding: 15px;
+            border-left: 4px solid var(--electric-blue);
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 25px;
+            background: rgba(0, 184, 148, 0.8);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 20;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 184, 148, 1);
+            transform: translateY(-3px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Charging Station Map -->
+        <div class="glass-card" style="grid-column: 1 / -1;">
+            <h2>Charging Station Map</h2>
+            <div id="charging-map"></div>
+        </div>
+
+        <!-- Charging Calculator -->
+        <div class="glass-card calculator">
+            <h2>Charging Time Calculator</h2>
+            <select id="car-model">
+                <option value="75">Tesla Model 3 (75 kWh)</option>
+                <option value="100">Tesla Model S (100 kWh)</option>
+                <option value="82">Chevy Bolt (82 kWh)</option>
+            </select>
+            <select id="charger-type">
+                <option value="7.4">Level 2 (7.4 kW)</option>
+                <option value="50">DC Fast (50 kW)</option>
+                <option value="250">Supercharger (250 kW)</option>
+            </select>
+            <input type="number" id="current-charge" placeholder="Current charge %" min="0" max="100">
+            <input type="number" id="target-charge" placeholder="Target charge %" min="0" max="100">
+            <button onclick="calculateChargeTime()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>
+
+        <!-- Charging Types -->
+        <div class="glass-card">
+            <h2>Charging Types</h2>
+            <div class="charging-types">
+                <div class="glass-card charging-type">
+                    <h3>Level 1</h3>
+                    <p>120V</p>
+                    <p>3-5 miles/hour</p>
+                </div>
+                <div class="glass-card charging-type">
+                    <h3>Level 2</h3>
+                    <p>240V</p>
+                    <p>12-80 miles/hour</p>
+                </div>
+                <div class="glass-card charging-type">
+                    <h3>DC Fast</h3>
+                    <p>480V</p>
+                    <p>100-200 miles/30min</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charging Tips -->
+        <div class="glass-card" style="grid-column: 1 / -1;">
+            <h2>Charging Tips</h2>
+            <ul>
+                <li>Charge to 80% for daily use to preserve battery life</li>
+                <li>Pre-condition your battery before fast charging</li>
+                <li>Use scheduled charging to benefit from off-peak rates</li>
+                <li>Keep your charge between 20-80% for optimal battery health</li>
+            </ul>
+        </div>
+    </div>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+
+    <!-- Leaflet JS for Map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map
+        const map = L.map('charging-map').setView([37.7749, -122.4194], 13); // Default to San Francisco
+        
+        // Dark map tiles
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Sample charging stations (in real app, use API data)
+        const stations = [
+            { lat: 37.7749, lng: -122.4194, name: "Tesla Supercharger" },
+            { lat: 37.7849, lng: -122.4294, name: "Electrify America" },
+            { lat: 37.7649, lng: -122.4094, name: "EVgo Station" }
+        ];
+
+        // Add markers
+        stations.forEach(station => {
+            L.marker([station.lat, station.lng])
+                .addTo(map)
+                .bindPopup(`<b>${station.name}</b><br>24/7 Available`);
+        });
+
+        // Charging time calculator
+        function calculateChargeTime() {
+            const batterySize = parseFloat(document.getElementById('car-model').value);
+            const chargerPower = parseFloat(document.getElementById('charger-type').value);
+            const currentCharge = parseFloat(document.getElementById('current-charge').value) / 100;
+            const targetCharge = parseFloat(document.getElementById('target-charge').value) / 100;
+            
+            if (currentCharge >= targetCharge) {
+                document.getElementById('result').textContent = "Target charge must be higher than current charge";
+                return;
+            }
+
+            const kWhNeeded = batterySize * (targetCharge - currentCharge);
+            const hours = kWhNeeded / chargerPower;
+            const minutes = Math.round((hours % 1) * 60);
+            
+            document.getElementById('result').textContent = 
+                `Estimated: ${Math.floor(hours)}h ${minutes}m`;
+        }
+    </script>
+</body>
+</html>
